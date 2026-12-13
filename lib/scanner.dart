@@ -44,11 +44,14 @@ class _ScannerState extends State<Scanner> with WidgetsBindingObserver {
   Uint8List? latest;
   String status = '對齊書頁後開始掃描';
   int revision = 0;
+  late final int initialCount;
   List<File> get files => widget.batch.files;
 
   @override
   void initState() {
     super.initState();
+    initialCount = files.length;
+    if (initialCount > 0) status = '請翻到下一頁再開始，首張會直接追加';
     WidgetsBinding.instance.addObserver(this);
     camera.setMethodCallHandler(receive);
     start();
@@ -244,7 +247,7 @@ class _ScannerState extends State<Scanner> with WidgetsBindingObserver {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     TextButton(
-                      onPressed: ready && files.isNotEmpty
+                      onPressed: ready && files.length > initialCount
                           ? () => capture(replace: true)
                           : null,
                       child: Column(

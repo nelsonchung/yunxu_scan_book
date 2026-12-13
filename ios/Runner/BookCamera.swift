@@ -7,6 +7,7 @@ final class BookCamera: NSObject, FlutterPlugin {
   private let channel: FlutterMethodChannel
   private let textures: FlutterTextureRegistry
   private let queue = DispatchQueue(label: "book.camera.session", qos: .userInitiated)
+  private let pdf = BookPDF()
   private var stream: BookStream?
   private var texture: Int64?
   private var pendingStart: FlutterResult?
@@ -25,6 +26,8 @@ final class BookCamera: NSObject, FlutterPlugin {
 
   func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     switch call.method {
+    case "exportPdf":
+      pdf.export(call.arguments, result: result)
     case "directory":
       do {
         result(try FileManager.default.url(

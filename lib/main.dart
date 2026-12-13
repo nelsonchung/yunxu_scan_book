@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'review.dart';
 import 'scanner.dart';
 import 'store.dart';
 
@@ -70,14 +71,18 @@ class _LibraryState extends State<Library> {
       ),
     );
     if (batch.files.isEmpty || !mounted) return;
-    load();
-    review(batch);
+    await review(batch);
   }
 
-  void review(Batch batch) => Navigator.push(
-    context,
-    MaterialPageRoute(builder: (_) => Review(batch: batch)),
-  );
+  Future<void> review(Batch batch) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Review(store: store, batch: batch),
+      ),
+    );
+    if (mounted) await load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -165,36 +170,6 @@ class _LibraryState extends State<Library> {
             onPressed: items == null || error != null ? null : scan,
             icon: const Icon(Icons.document_scanner_outlined),
             label: const Text('新增掃描'),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class Review extends StatefulWidget {
-  const Review({super.key, required this.batch});
-  final Batch batch;
-  @override
-  State<Review> createState() => _ReviewState();
-}
-
-class _ReviewState extends State<Review> {
-  int index = 0;
-  @override
-  Widget build(BuildContext context) {
-    final files = widget.batch.files;
-    return Scaffold(
-      appBar: AppBar(title: Text('第 ${index + 1} 張，共 ${files.length} 張')),
-      body: PageView.builder(
-        itemCount: files.length,
-        onPageChanged: (i) => setState(() => index = i),
-        itemBuilder: (_, i) => InteractiveViewer(
-          maxScale: 6,
-          child: Image.file(
-            files[i],
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const Center(child: Text('無法讀取照片')),
           ),
         ),
       ),
